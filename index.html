@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Slideshow Assignment</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      font-family: Arial, sans-serif;
+    }
+    .left {
+        width: 50%;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    overflow: visible; /* allow nav buttons to be visible outside */
+    }
+    .right {
+      width: 50%;
+      padding: 20px;
+      background: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    /* Constrain the visible slideshow to a 9:16 frame */
+    .swiper-frame {
+      width: 360px; /* example width, keeps images small */
+      aspect-ratio: 9 / 16; /* 9:16 ratio */
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      background: #000;
+    }
+
+    .swiper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .swiper-slide {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .swiper-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .text-block {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: transparent; /* make block transparent as requested */
+      padding: 8px 12px;
+      border: 1px solid rgba(0,0,0,0.12);
+      cursor: move;
+      user-select: none;
+      font-size: 18px; /* larger default text so it's easier to edit */
+      min-width: 100px;
+      min-height: 32px;
+      line-height: 1.2;
+      color: #111;
+    }
+    .text-block[contenteditable="true"] {
+      outline: 2px dashed #007bff;
+      cursor: text; /* show text cursor while editing */
+      user-select: text;
+    }
+    /* navigation buttons for swiper (placed outside the clipped frame) */
+    /* Use a flex wrapper (.swiper-outer) so buttons are visible and not clipped by .swiper-frame */
+    .swiper-outer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px; /* space between buttons and frame */
+      overflow: visible; /* ensure buttons aren't clipped when nudged outside */
+    }
+    .swiper-button-prev, .swiper-button-next {
+      position: relative; /* override Swiper's default absolute positioning */
+      width: 56px;
+      height: 56px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      user-select: none;
+      flex: 0 0 56px;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      transition: transform 120ms ease, background 120ms ease;
+    }
+    /* Nudge buttons slightly outside the frame so they're visible even when space is tight */
+    .swiper-button-prev { margin-right: -12px; }
+    .swiper-button-next { margin-left: -12px; }
+    .swiper-button-prev:hover, .swiper-button-next:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: rgba(0,0,0,0.9);
+    }
+    .control-group label {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .control-group select, .control-group input {
+      width: 100%;
+      padding: 5px;
+      font-size: 14px;
+    }
+    /* Responsive: on small screens stack columns and overlay nav buttons so they remain visible */
+    @media (max-width: 700px) {
+      body {
+        flex-direction: column;
+      }
+      .left, .right {
+        width: 100%;
+        height: auto;
+      }
+      .swiper-outer {
+        gap: 6px;
+        justify-content: center;
+        position: relative; /* allow nudged buttons to still be visible */
+      }
+      /* scale the frame to viewport while preserving 9:16 ratio */
+      .swiper-frame {
+        width: min(72vw, 360px);
+        margin: 12px 0;
+      }
+      /* For medium narrow widths, keep buttons inline but slightly smaller */
+      .swiper-button-prev, .swiper-button-next {
+        width: 50px;
+        height: 50px;
+        flex: 0 0 50px;
+      }
+      /* ensure right-side controls sit below on small screens */
+      .right { padding: 12px; }
+    }
+
+    /* On very small screens overlay the buttons inside the frame for best reachability */
+    @media (max-width: 480px) {
+      .swiper-outer { position: relative; gap: 0; }
+      .swiper-frame { width: min(84vw, 360px); }
+      .swiper-button-prev, .swiper-button-next {
+        position: absolute; /* overlay on top of frame */
+        top: 50%;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+        z-index: 10000;
+      }
+      .swiper-button-prev { left: 8px; }
+      .swiper-button-next { right: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Side (Slideshow) -->
+  <div class="left">
+    <div class="swiper-outer">
+      <div class="swiper-button-prev" role="button" aria-label="Previous slide">&#9664;</div>
+      <div class="swiper-frame">
+        <div class="swiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide"><img src="https://picsum.photos/id/1015/800/600" alt="Slide 1"></div>
+            <div class="swiper-slide"><img src="https://picsum.photos/id/1016/800/600" alt="Slide 2"></div>
+            <div class="swiper-slide"><img src="https://picsum.photos/id/1018/800/600" alt="Slide 3"></div>
+          </div>
+          <!-- Swiper Pagination -->
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+      <div class="swiper-button-next" role="button" aria-label="Next slide">&#9654;</div>
+    </div>
+  </div>
+
+  <!-- Right Side (Controls) -->
+  <div class="right">
+    <button id="addTextBtn">Add Text</button>
+
+    <div class="control-group">
+      <label for="fontFamily">Font Style</label>
+      <select id="fontFamily">
+        <option value="Arial">Arial</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Times New Roman">Times New Roman</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="fontWeight">Font Weight</label>
+      <select id="fontWeight">
+        <option value="normal">Normal</option>
+        <option value="bold">Bold</option>
+        <option value="lighter">Lighter</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="fontSize">Font Size (px)</label>
+      <input type="number" id="fontSize" value="16" min="10" max="100">
+    </div>
+  </div>
+
+  <!-- SwiperJS -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    // Initialize Swiper
+    // Note: touch and drag interactions are disabled so slides change only
+    // when the user clicks the prev/next buttons below.
+    const swiper = new Swiper('.swiper', {
+      loop: false,
+      allowTouchMove: false, // disable touch dragging/swiping
+      simulateTouch: false,
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      }
+      // NOTE: we avoid using Swiper's built-in `navigation` here because it
+      // can add absolute positioning and modify nav elements. We handle
+      // navigation using our own buttons below to keep layout stable.
+    });
+
+    // Manual wiring: use our visible buttons to control the swiper so they
+    // remain inline and won't be repositioned by Swiper.
+    const prevBtn = document.querySelector('.swiper-button-prev');
+    const nextBtn = document.querySelector('.swiper-button-next');
+    if (prevBtn) prevBtn.addEventListener('click', () => swiper.slidePrev());
+    if (nextBtn) nextBtn.addEventListener('click', () => swiper.slideNext());
+
+    const addTextBtn = document.getElementById('addTextBtn');
+    let selectedBlock = null; // currently selected text block
+
+    // Add Text Block to Current Slide
+    addTextBtn.addEventListener('click', () => {
+      const currentSlide = swiper.slides[swiper.activeIndex];
+      const textBlock = document.createElement('div');
+      textBlock.className = 'text-block';
+      textBlock.contentEditable = "true";
+      textBlock.innerText = "Edit Me";
+
+  // Apply default/current styles so new block matches selected styles
+  textBlock.style.fontFamily = defaultTextStyle.fontFamily;
+  textBlock.style.fontWeight = defaultTextStyle.fontWeight;
+  textBlock.style.fontSize = defaultTextStyle.fontSize;
+  // initial position inside parent and ensure visible above image
+  textBlock.style.left = '10px';
+  textBlock.style.top = '10px';
+  textBlock.style.zIndex = 1001;
+
+      makeDraggable(textBlock);
+
+      // select this block when clicked
+      textBlock.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectedBlock) selectedBlock.contentEditable = "false";
+        selectedBlock = textBlock;
+        textBlock.contentEditable = "true";
+        // focus and place caret so user can edit immediately
+        setTimeout(() => {
+          textBlock.focus();
+          const sel = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(textBlock);
+          range.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(range);
+
+          // Sync the right-side controls with this block's current styles
+          const fontFamilyControl = document.getElementById('fontFamily');
+          const fontWeightControl = document.getElementById('fontWeight');
+          const fontSizeControl = document.getElementById('fontSize');
+          const cs = window.getComputedStyle(textBlock);
+          if (fontFamilyControl) {
+            // pick the first option that appears in computed font-family
+            for (let i = 0; i < fontFamilyControl.options.length; i++) {
+              const opt = fontFamilyControl.options[i].value;
+              if (cs.fontFamily && cs.fontFamily.indexOf(opt) !== -1) {
+                fontFamilyControl.value = opt;
+                break;
+              }
+            }
+          }
+          if (fontWeightControl) {
+            // map numeric weights to keywords if necessary
+            const fw = cs.fontWeight;
+            // try set directly if option exists
+            for (let i = 0; i < fontWeightControl.options.length; i++) {
+              if (fontWeightControl.options[i].value === fw || fontWeightControl.options[i].value === (fw === '400' ? 'normal' : fw === '700' ? 'bold' : fw)) {
+                fontWeightControl.value = fontWeightControl.options[i].value;
+                break;
+              }
+            }
+          }
+          if (fontSizeControl) {
+            const sizePx = parseInt(cs.fontSize, 10);
+            if (!isNaN(sizePx)) fontSizeControl.value = sizePx;
+          }
+        }, 0);
+      });
+
+      currentSlide.appendChild(textBlock);
+      selectedBlock = textBlock;
+    });
+
+    // Apply Style Controls
+    const fontFamilyEl = document.getElementById('fontFamily');
+    const fontWeightEl = document.getElementById('fontWeight');
+    const fontSizeEl = document.getElementById('fontSize');
+
+    // Default styles applied to newly created text blocks. These are updated
+    // whenever the controls change so new blocks inherit the last-selected styles.
+    const defaultTextStyle = {
+      fontFamily: fontFamilyEl ? fontFamilyEl.value : 'Arial',
+      fontWeight: fontWeightEl ? fontWeightEl.value : 'normal',
+      fontSize: fontSizeEl ? (fontSizeEl.value + 'px') : '18px'
+    };
+
+    if (fontFamilyEl) {
+      fontFamilyEl.addEventListener('change', (e) => {
+        // update default for new blocks
+        defaultTextStyle.fontFamily = e.target.value;
+        if (selectedBlock) applyStyleToSelectionOrBlock('fontFamily', e.target.value);
+      });
+      // prevent clicks on control area from deselecting the text block
+      fontFamilyEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+    if (fontWeightEl) {
+      fontWeightEl.addEventListener('change', (e) => {
+        defaultTextStyle.fontWeight = e.target.value;
+        if (selectedBlock) applyStyleToSelectionOrBlock('fontWeight', e.target.value);
+      });
+      fontWeightEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+    if (fontSizeEl) {
+      fontSizeEl.addEventListener('input', (e) => {
+        defaultTextStyle.fontSize = e.target.value + "px";
+        if (selectedBlock) applyStyleToSelectionOrBlock('fontSize', e.target.value + 'px');
+      });
+      fontSizeEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+
+    // Make Elements Draggable
+    // Helper: apply a CSS style to the current selection inside the selectedBlock
+    // If there's a selection within the block, wrap it in a span with the style
+    // Otherwise apply the style to the whole block.
+    function applyStyleToSelectionOrBlock(styleProp, value) {
+      if (!selectedBlock) return;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && selectedBlock.contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        if (!range.collapsed) {
+          // wrap in span
+          const span = document.createElement('span');
+          span.style[styleProp] = value;
+          try {
+            range.surroundContents(span);
+            // reselect inside new span
+            sel.removeAllRanges();
+            const newRange = document.createRange();
+            newRange.selectNodeContents(span);
+            sel.addRange(newRange);
+            return;
+          } catch (err) {
+            // If surroundContents fails (e.g., partial selection of nodes),
+            // fallback to execCommand or apply to block
+          }
+        }
+      }
+      // fallback: apply to entire block
+      selectedBlock.style[styleProp] = value;
+    }
+
+    function makeDraggable(el) {
+      let isDragging = false, offsetX, offsetY;
+
+      el.addEventListener('mousedown', (e) => {
+        // don't start dragging if element is currently editable (user selecting text)
+        if (el.isContentEditable) return;
+        isDragging = true;
+        offsetX = e.offsetX;
+        offsetY = e.offsetY;
+        el.style.zIndex = 1000;
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+          const parentRect = el.parentElement.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+
+          // calculate desired left/top relative to parent
+          let newLeft = e.clientX - parentRect.left - offsetX;
+          let newTop = e.clientY - parentRect.top - offsetY;
+
+          // clamp within parent bounds
+          newLeft = Math.max(0, Math.min(newLeft, parentRect.width - elRect.width));
+          newTop = Math.max(0, Math.min(newTop, parentRect.height - elRect.height));
+
+          el.style.left = newLeft + 'px';
+          el.style.top = newTop + 'px';
+          el.style.zIndex = 2000;
+        }
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+        // keep element above the image but below UI buttons
+        el.style.zIndex = 1001;
+      });
+    }
+
+    // Deselect text block when clicking outside.
+    // Do not deselect when user interacts with controls or nav buttons.
+    document.addEventListener('click', (e) => {
+      if (!selectedBlock) return;
+      const target = e.target;
+      // if click happened inside the selected text-block, keep it selected
+      if (target.closest && (target.closest('.text-block') || target.closest('.control-group') || target.closest('#addTextBtn') || target.closest('.swiper-button-prev') || target.closest('.swiper-button-next'))) {
+        return;
+      }
+      // otherwise deselect
+      selectedBlock.contentEditable = "false";
+      selectedBlock = null;
+    });
+  </script>
+</body>
+</html>
